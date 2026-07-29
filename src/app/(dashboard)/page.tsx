@@ -1,15 +1,18 @@
 import { getDashboardStats } from "@/actions/dashboard";
+import { getSections } from "@/actions/reports";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Users, BookOpen, Percent, Calendar } from "lucide-react";
 import DashboardChart from "@/components/DashboardChart";
 import DateFilter from "@/components/DateFilter";
 import SearchInput from "@/components/SearchInput";
+import SectionFilter from "@/components/SectionFilter";
 
 export const dynamic = "force-dynamic";
 
-export default async function DashboardPage({ searchParams }: { searchParams: Promise<{ date?: string, q?: string }> }) {
-  const { date, q } = await searchParams;
-  const stats = await getDashboardStats(date, q);
+export default async function DashboardPage({ searchParams }: { searchParams: Promise<{ date?: string, q?: string, section?: string }> }) {
+  const { date, q, section } = await searchParams;
+  const stats = await getDashboardStats(date, q, section);
+  const sections = await getSections();
 
   const displayDate = date ? new Date(date).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : "Today";
 
@@ -22,6 +25,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
         </div>
         <div className="flex flex-col sm:flex-row gap-3">
           <SearchInput placeholder="Search subject or topic..." />
+          <SectionFilter sections={sections} />
           <DateFilter />
         </div>
       </div>

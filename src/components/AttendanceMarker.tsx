@@ -44,30 +44,30 @@ export default function AttendanceMarker({ sessionId, initialRecords }: { sessio
   return (
     <div className="space-y-4">
       <div className="flex flex-col sm:flex-row justify-between items-center bg-white p-4 rounded-xl border shadow-sm gap-4">
-        <div className="flex gap-4">
-          <div className="text-sm">
+        <div className="flex flex-wrap gap-4 justify-center">
+          <div className="text-sm whitespace-nowrap">
             <span className="font-semibold text-gray-700">Total:</span> {records.length}
           </div>
-          <div className="text-sm">
+          <div className="text-sm whitespace-nowrap">
             <span className="font-semibold text-green-700">Present:</span> {presentCount}
           </div>
-          <div className="text-sm">
+          <div className="text-sm whitespace-nowrap">
             <span className="font-semibold text-red-700">Absent:</span> {absentCount}
           </div>
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap justify-center gap-2">
           <Button variant="outline" size="sm" onClick={() => markAll(true)}>Mark All Present</Button>
           <Button variant="outline" size="sm" onClick={() => markAll(false)}>Mark All Absent</Button>
           <Button size="sm" onClick={handleSave} disabled={loading} className="bg-[#1e8449] hover:bg-[#145a32]">
             <Save className="w-4 h-4 mr-2" />
-            {loading ? "Saving..." : "Save Attendance"}
+            {loading ? "Saving..." : "Save"}
           </Button>
         </div>
       </div>
 
       <Card className="border-0 shadow-sm rounded-xl overflow-hidden">
-        <CardContent className="p-0">
-          <Table>
+        <CardContent className="p-0 overflow-x-auto w-full">
+          <Table className="min-w-full">
             <TableHeader className="bg-gray-50">
               <TableRow>
                 <TableHead className="w-[100px] font-semibold">Status</TableHead>

@@ -1,11 +1,12 @@
 import { getReportData, getSections } from "@/actions/reports";
 import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Download, Filter } from "lucide-react";
+import { Download } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import Link from "next/link";
 import SearchInput from "@/components/SearchInput";
 import DateRangeFilter from "@/components/DateRangeFilter";
+import SectionFilter from "@/components/SectionFilter";
 
 export const dynamic = "force-dynamic";
 
@@ -27,36 +28,16 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
         </div>
         <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3">
           <SearchInput placeholder="Search name or ID..." />
+          <SectionFilter sections={sections} />
           <DateRangeFilter />
           {selectedSection && (
-            <Button render={<Link href={`/api/export?section=${encodeURIComponent(selectedSection)}`} target="_blank" />} className="bg-primary hover:bg-primary/90 flex gap-2 shadow-sm hover:shadow-md transition-all">
+            <Button render={<Link href={`/api/export?section=${encodeURIComponent(selectedSection)}`} target="_blank" />} className="bg-[#1e8449] hover:bg-[#145a32] flex gap-2 shadow-sm hover:shadow-md transition-all text-white">
               <Download className="w-4 h-4" />
               Export
             </Button>
           )}
         </div>
       </div>
-
-      <Card className="border-0 shadow-sm rounded-2xl overflow-hidden p-4 bg-white/60 backdrop-blur-sm flex flex-wrap gap-4 items-center">
-        <div className="flex items-center gap-2">
-          <Filter className="w-4 h-4 text-slate-400" />
-          <span className="text-sm font-medium text-slate-600">Section:</span>
-        </div>
-        <div className="flex flex-wrap gap-2">
-          {sections.length === 0 && <span className="text-sm text-slate-400">No sections found.</span>}
-          {sections.map((sec) => (
-            <Button 
-              key={sec}
-              render={<Link href={`/reports?section=${encodeURIComponent(sec)}${startDate ? `&startDate=${startDate}` : ''}${endDate ? `&endDate=${endDate}` : ''}${q ? `&q=${q}` : ''}`} />}
-              variant={selectedSection === sec ? "default" : "outline"}
-              size="sm"
-              className={selectedSection === sec ? "bg-primary hover:bg-primary/90 shadow-sm" : "bg-white hover:bg-slate-50"}
-            >
-              {sec}
-            </Button>
-          ))}
-        </div>
-      </Card>
 
       <Card className="border-0 shadow-lg rounded-2xl overflow-hidden glass">
         <CardContent className="p-0 overflow-x-auto">

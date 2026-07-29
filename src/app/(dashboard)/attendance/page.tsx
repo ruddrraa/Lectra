@@ -1,21 +1,24 @@
 import { getSessions } from "@/actions/attendance";
 import { getSubjects } from "@/actions/subject";
+import { getSections } from "@/actions/reports";
 import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Edit, Plus, Users, BookOpen } from "lucide-react";
 import SessionFormDialog from "@/components/SessionFormDialog";
 import SearchInput from "@/components/SearchInput";
 import DateFilter from "@/components/DateFilter";
+import SectionFilter from "@/components/SectionFilter";
 import Link from "next/link";
 import { Card, CardContent } from "@/components/ui/card";
 import { format } from "date-fns";
 
 export const dynamic = "force-dynamic";
 
-export default async function AttendancePage({ searchParams }: { searchParams: Promise<{ q?: string, date?: string }> }) {
-  const { q, date } = await searchParams;
-  const sessions = await getSessions(q, date);
+export default async function AttendancePage({ searchParams }: { searchParams: Promise<{ q?: string, date?: string, section?: string }> }) {
+  const { q, date, section } = await searchParams;
+  const sessions = await getSessions(q, date, section);
   const subjects = await getSubjects();
+  const sections = await getSections();
 
   return (
     <div className="p-6 md:p-8 space-y-6 max-w-7xl mx-auto animate-in fade-in duration-500">
@@ -24,8 +27,9 @@ export default async function AttendancePage({ searchParams }: { searchParams: P
           <h1 className="text-3xl font-bold tracking-tight text-slate-900">Attendance</h1>
           <p className="text-slate-500 mt-1">Manage and mark attendance sessions.</p>
         </div>
-        <div className="flex flex-col sm:flex-row gap-3">
+        <div className="flex flex-col sm:flex-row gap-3 items-center">
           <SearchInput placeholder="Search subject or topic..." />
+          <SectionFilter sections={sections} />
           <DateFilter />
           <SessionFormDialog 
             subjects={subjects}

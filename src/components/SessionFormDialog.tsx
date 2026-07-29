@@ -79,7 +79,7 @@ export default function SessionFormDialog({ trigger, subjects = [] }: { trigger:
           </div>
           <div className="space-y-2">
             <Label>Subject & Section</Label>
-            <Select required value={formData.subjectId} onValueChange={(v) => setFormData({...formData, subjectId: v})}>
+            <Select value={formData.subjectId} onValueChange={(v) => setFormData({...formData, subjectId: v || ""})}>
               <SelectTrigger>
                 <SelectValue placeholder="Select Subject" />
               </SelectTrigger>

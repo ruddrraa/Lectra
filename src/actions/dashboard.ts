@@ -5,16 +5,21 @@ import Student from "@/models/Student";
 import AttendanceSession from "@/models/AttendanceSession";
 import Attendance from "@/models/Attendance";
 
-export async function getDashboardStats(dateStr?: string, search?: string) {
+export async function getDashboardStats(dateStr?: string, search?: string, section?: string) {
   await connectToDatabase();
 
-  const totalStudents = await Student.countDocuments({ isActive: true });
+  const studentQuery = section ? { isActive: true, section } : { isActive: true };
+  const sessionQuery = section ? { section } : {};
+
+  const totalStudents = await Student.countDocuments(studentQuery);
   
-  const sessions = await AttendanceSession.find({});
+  const sessions = await AttendanceSession.find(sessionQuery);
   const totalClasses = sessions.reduce((acc, s) => acc + s.classCount, 0);
 
-  const totalAttendances = await Attendance.countDocuments();
-  const presentAttendances = await Attendance.countDocuments({ present: true });
+  const sessionIds = sessions.map(s => s._id);
+  
+  const totalAttendances = await Attendance.countDocuments({ sessionId: { $in: sessionIds } });
+  const presentAttendances = await Attendance.countDocuments({ sessionId: { $in: sessionIds }, present: true });
   
   const overallAttendance = totalAttendances > 0 
     ? Math.round((presentAttendances / totalAttendances) * 100) 
@@ -30,7 +35,7 @@ export async function getDashboardStats(dateStr?: string, search?: string) {
   const endOfDay = new Date(targetDate);
   endOfDay.setHours(23, 59, 59, 999);
 
-  const query: any = {};
+  const query: any = { ...sessionQuery };
   if (search) {
     query.$or = [
       { subject: { $regex: search, $options: "i" } },

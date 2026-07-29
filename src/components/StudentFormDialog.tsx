@@ -63,7 +63,7 @@ export default function StudentFormDialog({ student, trigger }: { student?: any,
           </div>
           <div className="space-y-2">
             <Label>Type</Label>
-            <Select value={formData.attendanceType} onValueChange={(v) => setFormData({...formData, attendanceType: v as "Theory" | "Lab"})}>
+            <Select value={formData.attendanceType} onValueChange={(v) => { if (v) setFormData({...formData, attendanceType: v as "Theory" | "Lab"}) }}>
               <SelectTrigger>
                 <SelectValue placeholder="Select type" />
               </SelectTrigger>

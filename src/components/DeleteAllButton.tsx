@@ -27,12 +27,12 @@ export default function DeleteAllButton() {
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger render={
-        <Button variant="destructive" className="flex gap-2 bg-red-600 hover:bg-red-700 shadow-sm transition-all hover:shadow-md">
-          <Trash2 className="w-4 h-4" />
-          Delete All
-        </Button>
-      } />
+      <DialogTrigger 
+        render={<Button variant="destructive" className="flex gap-2 bg-red-600 text-white hover:bg-red-700 shadow-sm transition-all hover:shadow-md" />}
+      >
+        <Trash2 className="w-4 h-4" />
+        <span className="text-white">Delete All</span>
+      </DialogTrigger>
       <DialogContent className="sm:max-w-[425px]">
         <DialogHeader className="flex flex-col gap-4 text-center items-center py-4">
           <div className="w-16 h-16 bg-red-100 text-red-600 rounded-full flex items-center justify-center mb-2 mx-auto">
@@ -49,7 +49,7 @@ export default function DeleteAllButton() {
           <Button variant="outline" onClick={() => setOpen(false)} disabled={loading} className="shadow-sm hover:bg-slate-100">
             Cancel
           </Button>
-          <Button variant="destructive" onClick={handleDelete} disabled={loading} className="bg-red-600 hover:bg-red-700 shadow-md">
+          <Button variant="destructive" onClick={handleDelete} disabled={loading} className="bg-red-600 text-white hover:bg-red-700 shadow-md">
             {loading ? "Deleting..." : "Yes, Delete Everything"}
           </Button>
         </DialogFooter>

@@ -52,25 +52,28 @@ export async function createSession(data: { date: Date, subject: string, topic: 
   return { sessionId: newSession._id.toString() };
 }
 
-export async function getSessions(search?: string, dateStr?: string) {
+export async function getSessions(search?: string, date?: string, section?: string) {
   await connectToDatabase();
-  
+
   const query: any = {};
-  
   if (search) {
     query.$or = [
       { subject: { $regex: search, $options: "i" } },
       { topic: { $regex: search, $options: "i" } }
     ];
   }
-
-  if (dateStr) {
-    const targetDate = new Date(dateStr);
+  
+  if (date) {
+    const targetDate = new Date(date);
     const startOfDay = new Date(targetDate);
     startOfDay.setHours(0, 0, 0, 0);
     const endOfDay = new Date(targetDate);
     endOfDay.setHours(23, 59, 59, 999);
     query.date = { $gte: startOfDay, $lte: endOfDay };
+  }
+
+  if (section) {
+    query.section = section;
   }
 
   const sessions = await AttendanceSession.find(query).sort({ date: -1 }).lean();

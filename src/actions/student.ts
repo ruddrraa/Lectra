@@ -7,10 +7,21 @@ import Attendance from "@/models/Attendance";
 import { revalidatePath } from "next/cache";
 import * as xlsx from "xlsx";
 
-export async function getStudents(query?: string) {
+export async function getStudents(search?: string, section?: string) {
   await connectToDatabase();
-  const filter = { isActive: true, ...(query ? { name: new RegExp(query, "i") } : {}) };
-  const students = await Student.find(filter).sort({ enrollmentId: 1 }).lean();
+
+  const query: any = { isActive: true };
+  if (search) {
+    query.$or = [
+      { name: { $regex: search, $options: "i" } },
+      { enrollmentId: { $regex: search, $options: "i" } }
+    ];
+  }
+  if (section) {
+    query.section = section;
+  }
+
+  const students = await Student.find(query).sort({ enrollmentId: 1 }).lean();
   return JSON.parse(JSON.stringify(students));
 }
 

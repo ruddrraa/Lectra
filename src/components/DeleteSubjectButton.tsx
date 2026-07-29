@@ -35,7 +35,7 @@ export default function DeleteSubjectButton({ id }: { id: string }) {
           <Button variant="outline" onClick={() => setOpen(false)} disabled={loading}>
             Cancel
           </Button>
-          <Button variant="destructive" onClick={handleDelete} disabled={loading} className="bg-red-600 hover:bg-red-700">
+          <Button variant="destructive" onClick={handleDelete} disabled={loading} className="bg-red-600 text-white hover:bg-red-700">
             {loading ? "Deleting..." : "Delete"}
           </Button>
         </DialogFooter>

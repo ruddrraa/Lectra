@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { LayoutDashboard, Users, ClipboardCheck, FileBarChart, LogOut, Menu, Book } from "lucide-react";
+import { LayoutDashboard, Users, ClipboardCheck, FileBarChart, LogOut, Menu, Book, Leaf } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -28,20 +28,25 @@ export default function AppSidebar() {
 
   return (
     <>
-      <div className="md:hidden p-4 bg-white border-b flex items-center justify-between">
-        <div className="font-bold text-xl text-[#1e8449]">Attendance</div>
-        <Button variant="ghost" size="icon" onClick={() => setIsOpen(!isOpen)}>
+      <div className="md:hidden p-4 bg-[#1b5e20] text-white border-b border-green-800 flex items-center justify-between">
+        <div className="font-bold text-xl flex items-center gap-2">
+          <Leaf className="w-6 h-6 text-green-300" />
+          Lectra
+        </div>
+        <Button variant="ghost" size="icon" onClick={() => setIsOpen(!isOpen)} className="text-white hover:bg-white/10">
           <Menu className="h-6 w-6" />
         </Button>
       </div>
 
       <div className={cn(
-        "fixed inset-y-0 left-0 z-50 w-64 bg-white border-r transform transition-transform duration-200 ease-in-out md:translate-x-0 md:static md:h-screen flex flex-col",
+        "fixed inset-y-0 left-0 z-50 w-64 bg-[#1b5e20] text-white border-r border-green-800 transform transition-transform duration-200 ease-in-out md:translate-x-0 md:static md:h-screen flex flex-col shadow-2xl md:shadow-none",
         isOpen ? "translate-x-0" : "-translate-x-full"
       )}>
-        <div className="p-6 flex items-center gap-2">
-           <div className="w-8 h-8 rounded-full bg-[#1e8449] flex items-center justify-center text-white font-bold">A</div>
-           <span className="text-xl font-bold font-inter text-gray-800">Attendance</span>
+        <div className="p-6 flex items-center gap-3">
+           <div className="w-10 h-10 rounded-full bg-white flex items-center justify-center text-[#1b5e20] font-bold shadow-sm">
+             <Leaf className="w-6 h-6" />
+           </div>
+           <span className="text-2xl font-bold font-inter text-white tracking-tight">Lectra</span>
         </div>
 
         <nav className="flex-1 px-4 space-y-2 mt-4">
@@ -53,25 +58,25 @@ export default function AppSidebar() {
                 href={item.href}
                 onClick={() => setIsOpen(false)}
                 className={cn(
-                  "flex items-center gap-3 px-4 py-3 rounded-xl transition-colors font-medium text-sm",
+                  "flex items-center gap-3 px-4 py-3 rounded-full transition-all duration-200 font-medium text-sm",
                   isActive 
-                    ? "bg-[#1e8449] text-white shadow-sm" 
-                    : "text-gray-500 hover:bg-[#e8f8f0] hover:text-[#1e8449]"
+                    ? "bg-green-600/40 text-white shadow-inner backdrop-blur-sm" 
+                    : "text-green-100 hover:bg-white/10 hover:text-white"
                 )}
               >
-                <item.icon className="w-5 h-5" />
+                <item.icon className={cn("w-5 h-5", isActive ? "text-green-300" : "opacity-80")} />
                 {item.name}
               </Link>
             );
           })}
         </nav>
 
-        <div className="p-4 border-t">
+        <div className="p-4 border-t border-green-800/50">
           <button
             onClick={handleLogout}
-            className="flex items-center gap-3 px-4 py-3 w-full rounded-xl text-gray-500 hover:bg-red-50 hover:text-red-600 transition-colors font-medium text-sm"
+            className="flex items-center gap-3 px-4 py-3 w-full rounded-full text-green-100 hover:bg-red-500/20 hover:text-red-100 transition-colors font-medium text-sm"
           >
-            <LogOut className="w-5 h-5" />
+            <LogOut className="w-5 h-5 opacity-80" />
             Logout
           </button>
         </div>
@@ -80,7 +85,7 @@ export default function AppSidebar() {
       {/* Overlay for mobile */}
       {isOpen && (
         <div 
-          className="fixed inset-0 bg-black/20 z-40 md:hidden"
+          className="fixed inset-0 bg-black/40 backdrop-blur-sm z-40 md:hidden"
           onClick={() => setIsOpen(false)}
         />
       )}

@@ -1,4 +1,5 @@
 import { getStudents } from "@/actions/student";
+import { getSections } from "@/actions/reports";
 import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Edit, FileSpreadsheet, Plus } from "lucide-react";
@@ -6,14 +7,16 @@ import StudentFormDialog from "@/components/StudentFormDialog";
 import DeleteStudentButton from "@/components/DeleteStudentButton";
 import DeleteAllButton from "@/components/DeleteAllButton";
 import SearchInput from "@/components/SearchInput";
+import SectionFilter from "@/components/SectionFilter";
 import Link from "next/link";
 import { Card, CardContent } from "@/components/ui/card";
 
 export const dynamic = "force-dynamic";
 
-export default async function StudentsPage({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
-  const { q } = await searchParams;
-  const students = await getStudents(q);
+export default async function StudentsPage({ searchParams }: { searchParams: Promise<{ q?: string, section?: string }> }) {
+  const { q, section } = await searchParams;
+  const students = await getStudents(q, section);
+  const sections = await getSections();
 
   return (
     <div className="p-6 md:p-8 space-y-6 max-w-7xl mx-auto animate-in fade-in duration-500">
@@ -22,8 +25,9 @@ export default async function StudentsPage({ searchParams }: { searchParams: Pro
           <h1 className="text-3xl font-bold tracking-tight text-slate-900">Students</h1>
           <p className="text-slate-500 mt-1">Manage your students and their details.</p>
         </div>
-        <div className="flex flex-col sm:flex-row gap-3">
+        <div className="flex flex-col sm:flex-row gap-3 items-center">
           <SearchInput placeholder="Search name or ID..." />
+          <SectionFilter sections={sections} />
           <div className="flex gap-2">
             <Button render={<Link href="/students/import" />} variant="outline" className="flex gap-2 bg-white/50 backdrop-blur-sm shadow-sm hover:shadow-md transition-all">
               <FileSpreadsheet className="w-4 h-4" />
