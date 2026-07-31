@@ -7,7 +7,7 @@ import Attendance from "@/models/Attendance";
 import { revalidatePath } from "next/cache";
 import * as xlsx from "xlsx";
 
-export async function getStudents(search?: string, section?: string) {
+export async function getStudents(search?: string, section?: string, attendanceType?: string, group?: string) {
   await connectToDatabase();
 
   const query: any = { isActive: true };
@@ -19,6 +19,12 @@ export async function getStudents(search?: string, section?: string) {
   }
   if (section) {
     query.section = section;
+  }
+  if (attendanceType) {
+    query.attendanceType = attendanceType;
+  }
+  if (group) {
+    query.group = group;
   }
 
   const students = await Student.find(query).sort({ enrollmentId: 1 }).lean();
@@ -106,6 +112,7 @@ export async function previewExcelImport(formData: FormData) {
     let nameIdx = -1;
     let enrIdx = -1;
     let secIdx = -1;
+    let groupIdx = -1;
     let typeIdx = -1;
 
     for (let i = 0; i < Math.min(20, rawData.length); i++) {
@@ -116,6 +123,7 @@ export async function previewExcelImport(formData: FormData) {
           if (cell === "name" || cell === "student name") nameIdx = j;
           if (cell === "enrolment id" || cell === "enrollment id" || cell === "roll no" || cell === "id") enrIdx = j;
           if (cell === "section") secIdx = j;
+          if (cell === "group") groupIdx = j;
           if (cell === "theory/lab" || cell === "type") typeIdx = j;
         }
         if (nameIdx !== -1 && enrIdx !== -1) {
@@ -184,6 +192,7 @@ export async function previewExcelImport(formData: FormData) {
       const name = String(nameRaw).trim();
       const id = String(enrRaw).trim();
       const currentSection = secIdx !== -1 && row[secIdx] ? String(row[secIdx]).trim() : section;
+      const currentGroup = groupIdx !== -1 && row[groupIdx] ? String(row[groupIdx]).trim() : undefined;
       const type = typeIdx !== -1 && row[typeIdx] ? String(row[typeIdx]).trim() : "Theory";
 
       if (duplicateIds.has(id)) continue;
@@ -199,6 +208,7 @@ export async function previewExcelImport(formData: FormData) {
         enrollmentId: id, 
         name, 
         section: currentSection, 
+        group: currentGroup,
         attendanceType: type, 
         subject,
         attendanceMarks
@@ -236,6 +246,7 @@ export async function commitExcelImport(data: any) {
       { 
         name: record.name, 
         section: record.section, 
+        group: record.group,
         attendanceType: record.attendanceType,
         isActive: true 
       },
@@ -300,5 +311,18 @@ export async function commitExcelImport(data: any) {
   revalidatePath("/students");
   revalidatePath("/attendance");
   revalidatePath("/reports");
+  return { success: true };
+}
+
+export async function deleteStudentsBatch(studentIds: string[]) {
+  await connectToDatabase();
+  
+  await Student.deleteMany({ _id: { $in: studentIds } });
+  await Attendance.deleteMany({ studentId: { $in: studentIds } });
+  
+  revalidatePath("/students");
+  revalidatePath("/reports");
+  revalidatePath("/");
+  
   return { success: true };
 }

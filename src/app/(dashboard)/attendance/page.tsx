@@ -8,8 +8,10 @@ import SessionFormDialog from "@/components/SessionFormDialog";
 import SearchInput from "@/components/SearchInput";
 import DateFilter from "@/components/DateFilter";
 import SectionFilter from "@/components/SectionFilter";
+import DeleteSessionButton from "@/components/DeleteSessionButton";
 import Link from "next/link";
 import { Card, CardContent } from "@/components/ui/card";
+import { buttonVariants } from "@/components/ui/button";
 import { format } from "date-fns";
 
 export const dynamic = "force-dynamic";
@@ -85,10 +87,16 @@ export default async function AttendancePage({ searchParams }: { searchParams: P
                       </span>
                     </TableCell>
                     <TableCell className="text-right">
-                      <Button render={<Link href={`/attendance/${session._id}`} />} variant="ghost" size="sm" className="text-primary hover:text-primary/80 hover:bg-primary/10 transition-colors">
-                        <Edit className="w-4 h-4 mr-2" />
-                        View / Edit
-                      </Button>
+                      <div className="flex justify-end items-center gap-1">
+                        <Link 
+                          href={`/attendance/${session._id}`} 
+                          className={buttonVariants({ variant: "ghost", size: "sm", className: "text-primary hover:text-primary/80 hover:bg-primary/10 transition-colors" })}
+                        >
+                          <Edit className="w-4 h-4 mr-2" />
+                          View / Edit
+                        </Link>
+                        <DeleteSessionButton id={session._id} />
+                      </div>
                     </TableCell>
                   </TableRow>
                 ))

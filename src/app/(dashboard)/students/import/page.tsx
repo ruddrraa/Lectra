@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { previewExcelImport, commitExcelImport } from "@/actions/student";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { ArrowLeft, Upload, CheckCircle2, AlertCircle } from "lucide-react";
 import Link from "next/link";
@@ -57,9 +57,9 @@ export default function ImportStudentsPage() {
   return (
     <div className="p-6 md:p-8 space-y-6 max-w-5xl mx-auto">
       <div className="flex items-center gap-4">
-        <Button render={<Link href="/students" />} variant="ghost" size="icon" className="rounded-full hover:bg-slate-200 transition-colors">
+        <Link href="/students" className={buttonVariants({ variant: "ghost", size: "icon", className: "rounded-full hover:bg-slate-200 transition-colors" })}>
           <ArrowLeft className="w-5 h-5" />
-        </Button>
+        </Link>
         <div>
           <h1 className="text-3xl font-bold tracking-tight text-slate-900">Import Students</h1>
           <p className="text-slate-500 mt-1">Upload an Excel file to bulk add students and historical attendance.</p>
@@ -89,14 +89,14 @@ export default function ImportStudentsPage() {
                 <AlertCircle className="w-4 h-4" /> {error}
               </div>
             )}
-            <Button 
+            <button 
               onClick={handlePreview} 
               disabled={!file || loading}
-              className="bg-primary hover:bg-primary/90 text-white shadow-md transition-all hover:shadow-lg"
+              className={buttonVariants({ className: "bg-primary hover:bg-primary/90 text-white shadow-md transition-all hover:shadow-lg" })}
             >
               {loading ? "Analyzing..." : "Preview Import"}
               {!loading && <Upload className="w-4 h-4 ml-2" />}
-            </Button>
+            </button>
           </CardContent>
         </Card>
       ) : (
@@ -172,17 +172,21 @@ export default function ImportStudentsPage() {
           </Card>
 
           <div className="flex gap-4">
-            <Button 
+            <button 
               onClick={handleImport} 
               disabled={loading}
-              className="bg-primary hover:bg-primary/90 text-white w-full sm:w-auto shadow-md hover:shadow-lg transition-all"
+              className={buttonVariants({ className: "bg-primary hover:bg-primary/90 text-white w-full sm:w-auto shadow-md hover:shadow-lg transition-all" })}
             >
               {loading ? "Importing..." : "Confirm & Import"}
               {!loading && <CheckCircle2 className="w-4 h-4 ml-2" />}
-            </Button>
-            <Button variant="outline" onClick={() => setPreviewData(null)} disabled={loading} className="shadow-sm hover:shadow-md transition-all">
+            </button>
+            <button 
+              onClick={() => setPreviewData(null)} 
+              disabled={loading} 
+              className={buttonVariants({ variant: "outline", className: "shadow-sm hover:shadow-md transition-all" })}
+            >
               Cancel
-            </Button>
+            </button>
           </div>
         </div>
       )}

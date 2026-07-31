@@ -7,6 +7,8 @@ import ExcelJS from "exceljs";
 
 export async function GET(req: NextRequest) {
   const section = req.nextUrl.searchParams.get("section");
+  const type = req.nextUrl.searchParams.get("type");
+  const group = req.nextUrl.searchParams.get("group");
   
   if (!section) {
     return NextResponse.json({ error: "Section is required" }, { status: 400 });
@@ -14,8 +16,16 @@ export async function GET(req: NextRequest) {
 
   await connectToDatabase();
 
-  const students = await Student.find({ section, isActive: true }).sort({ enrollmentId: 1 }).lean();
-  const sessions = await AttendanceSession.find({ section }).sort({ date: 1 }).lean();
+  const studentQuery: any = { section, isActive: true };
+  if (type) studentQuery.attendanceType = type;
+  if (group) studentQuery.group = group;
+
+  const sessionQuery: any = { section };
+  if (type) sessionQuery.attendanceType = type;
+  if (group) sessionQuery.group = group;
+
+  const students = await Student.find(studentQuery).sort({ enrollmentId: 1 }).lean();
+  const sessions = await AttendanceSession.find(sessionQuery).sort({ date: 1 }).lean();
   const attendances = await Attendance.find({ 
     sessionId: { $in: sessions.map(s => s._id) } 
   }).lean();
@@ -37,7 +47,13 @@ export async function GET(req: NextRequest) {
 
   worksheet.addRow([]);
 
-  const headerRow = ["Sl. No.", "NAME", "Enrolment ID", "Total"];
+  const isLab = type === "Lab";
+  const headerRow = ["Sl. No.", "NAME", "Enrolment ID"];
+  if (isLab) {
+    headerRow.push("Group");
+  }
+  headerRow.push("Total");
+
   sessions.forEach(s => {
     headerRow.push(new Date(s.date).toLocaleDateString('en-GB'));
   });
@@ -54,6 +70,10 @@ export async function GET(req: NextRequest) {
       student.name,
       student.enrollmentId
     ];
+
+    if (isLab) {
+      rowData.push(student.group || "");
+    }
 
     const attendanceMarks: number[] = [];
 

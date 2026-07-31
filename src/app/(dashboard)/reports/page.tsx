@@ -7,17 +7,26 @@ import Link from "next/link";
 import SearchInput from "@/components/SearchInput";
 import DateRangeFilter from "@/components/DateRangeFilter";
 import SectionFilter from "@/components/SectionFilter";
+import TypeFilter from "@/components/TypeFilter";
+import GroupFilter from "@/components/GroupFilter";
 
 export const dynamic = "force-dynamic";
 
-export default async function ReportsPage({ searchParams }: { searchParams: Promise<{ section?: string, q?: string, startDate?: string, endDate?: string }> }) {
-  const { section: qSection, q, startDate, endDate } = await searchParams;
+export default async function ReportsPage({ searchParams }: { searchParams: Promise<{ section?: string, q?: string, startDate?: string, endDate?: string, type?: string, group?: string }> }) {
+  const { section: qSection, q, startDate, endDate, type, group } = await searchParams;
   const sections = await getSections();
   const selectedSection = qSection || (sections.length > 0 ? sections[0] : null);
 
   const { report, sessions } = selectedSection 
-    ? await getReportData(selectedSection, q, startDate, endDate) 
+    ? await getReportData(selectedSection, q, startDate, endDate, type, group) 
     : { report: [], sessions: [] };
+
+  const exportUrl = new URLSearchParams();
+  if (selectedSection) exportUrl.set("section", selectedSection);
+  if (type) exportUrl.set("type", type);
+  if (group) exportUrl.set("group", group);
+  if (startDate) exportUrl.set("startDate", startDate);
+  if (endDate) exportUrl.set("endDate", endDate);
 
   return (
     <div className="p-6 md:p-8 space-y-6 max-w-7xl mx-auto animate-in fade-in duration-500">
@@ -26,22 +35,24 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
           <h1 className="text-3xl font-bold tracking-tight text-slate-900">Reports</h1>
           <p className="text-slate-500 mt-1">View overall attendance percentage and export data.</p>
         </div>
-        <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3">
+        <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3 flex-wrap justify-end">
           <SearchInput placeholder="Search name or ID..." />
           <SectionFilter sections={sections} />
+          <TypeFilter />
+          <GroupFilter />
           <DateRangeFilter />
           {selectedSection && (
-            <Button render={<Link href={`/api/export?section=${encodeURIComponent(selectedSection)}`} target="_blank" />} className="bg-[#1e8449] hover:bg-[#145a32] flex gap-2 shadow-sm hover:shadow-md transition-all text-white">
+            <Link href={`/api/export?${exportUrl.toString()}`} target="_blank" className="bg-[#1e8449] hover:bg-[#145a32] flex items-center justify-center h-9 px-4 rounded-md text-sm font-medium gap-2 shadow-sm hover:shadow-md transition-all text-white">
               <Download className="w-4 h-4" />
               Export
-            </Button>
+            </Link>
           )}
         </div>
       </div>
 
       <Card className="border-0 shadow-lg rounded-2xl overflow-hidden glass">
-        <CardContent className="p-0 overflow-x-auto">
-          <Table>
+        <CardContent className="p-0 overflow-x-auto w-full">
+          <Table className="min-w-full">
             <TableHeader className="bg-slate-50/90 backdrop-blur-md">
               <TableRow>
                 <TableHead className="font-semibold whitespace-nowrap text-slate-700">Name</TableHead>

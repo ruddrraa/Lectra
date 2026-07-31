@@ -6,7 +6,7 @@ import Attendance from "@/models/Attendance";
 import Student from "@/models/Student";
 import { revalidatePath } from "next/cache";
 
-export async function createSession(data: { date: Date, subject: string, topic: string, section: string, attendanceType: "Theory" | "Lab", classType: "Single" | "Double" }) {
+export async function createSession(data: { date: Date, subject: string, topic: string, section: string, group?: string, attendanceType: "Theory" | "Lab", classType: "Single" | "Double" }) {
   await connectToDatabase();
   
   // Duplicate check
@@ -22,6 +22,7 @@ export async function createSession(data: { date: Date, subject: string, topic: 
       $lte: endOfDay
     },
     section: data.section,
+    group: data.group,
     subject: data.subject,
     attendanceType: data.attendanceType
   });
@@ -37,7 +38,11 @@ export async function createSession(data: { date: Date, subject: string, topic: 
     classCount
   });
 
-  const students = await Student.find({ section: data.section, isActive: true });
+  const studentQuery: any = { section: data.section, isActive: true };
+  if (data.attendanceType === "Lab" && data.group) {
+    studentQuery.group = data.group;
+  }
+  const students = await Student.find(studentQuery);
   const attendanceDocs = students.map(student => ({
     studentId: student._id,
     sessionId: newSession._id,
@@ -110,6 +115,16 @@ export async function updateAttendance(sessionId: string, attendanceData: { reco
   }
 
   revalidatePath(`/attendance/${sessionId}`);
+  revalidatePath("/reports");
+  revalidatePath("/");
+  return { success: true };
+}
+
+export async function deleteSession(sessionId: string) {
+  await connectToDatabase();
+  await AttendanceSession.findByIdAndDelete(sessionId);
+  await Attendance.deleteMany({ sessionId });
+  revalidatePath("/attendance");
   revalidatePath("/reports");
   revalidatePath("/");
   return { success: true };

@@ -39,7 +39,7 @@ export default function AppSidebar() {
       </div>
 
       <div className={cn(
-        "fixed inset-y-0 left-0 z-50 w-64 bg-[#1b5e20] text-white border-r border-green-800 transform transition-transform duration-200 ease-in-out md:translate-x-0 md:static md:h-screen flex flex-col shadow-2xl md:shadow-none",
+        "fixed inset-y-0 left-0 z-50 w-64 bg-[#1b5e20] text-white border-r border-green-800 transform transition-transform duration-200 ease-in-out md:translate-x-0 md:static md:h-full flex flex-col shadow-2xl md:shadow-none",
         isOpen ? "translate-x-0" : "-translate-x-full"
       )}>
         <div className="p-6 flex items-center gap-3">

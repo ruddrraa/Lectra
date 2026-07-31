@@ -5,10 +5,12 @@ import Student from "@/models/Student";
 import AttendanceSession from "@/models/AttendanceSession";
 import Attendance from "@/models/Attendance";
 
-export async function getReportData(section: string, search?: string, startDate?: string, endDate?: string) {
+export async function getReportData(section: string, search?: string, startDate?: string, endDate?: string, attendanceType?: string, group?: string) {
   await connectToDatabase();
 
   const sessionQuery: any = { section };
+  if (attendanceType) sessionQuery.attendanceType = attendanceType;
+  if (group) sessionQuery.group = group;
   if (startDate || endDate) {
     sessionQuery.date = {};
     if (startDate) {
@@ -30,6 +32,8 @@ export async function getReportData(section: string, search?: string, startDate?
       { enrollmentId: { $regex: search, $options: "i" } }
     ];
   }
+  if (attendanceType) studentQuery.attendanceType = attendanceType;
+  if (group) studentQuery.group = group;
 
   const students = await Student.find(studentQuery).sort({ enrollmentId: 1 }).lean();
   const sessions = await AttendanceSession.find(sessionQuery).sort({ date: 1 }).lean();

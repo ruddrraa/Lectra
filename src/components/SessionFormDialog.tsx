@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { createSession } from "@/actions/attendance";
+import { toast } from "sonner";
 
 export default function SessionFormDialog({ trigger, subjects = [] }: { trigger: React.ReactElement, subjects?: any[] }) {
   const [open, setOpen] = useState(false);
@@ -18,12 +19,14 @@ export default function SessionFormDialog({ trigger, subjects = [] }: { trigger:
     date: string,
     subjectId: string,
     topic: string,
+    group: string,
     attendanceType: "Theory" | "Lab",
     classType: "Single" | "Double"
   }>({
     date: new Date().toISOString().split('T')[0],
     subjectId: "",
     topic: "",
+    group: "",
     attendanceType: "Theory",
     classType: "Single"
   });
@@ -31,7 +34,7 @@ export default function SessionFormDialog({ trigger, subjects = [] }: { trigger:
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!formData.subjectId) {
-      alert("Please select a subject and section.");
+      toast.error("Please select a subject and section.");
       return;
     }
     
@@ -45,6 +48,7 @@ export default function SessionFormDialog({ trigger, subjects = [] }: { trigger:
         subject: selectedSubject.name,
         section: selectedSubject.section,
         topic: formData.topic,
+        group: formData.group,
         attendanceType: formData.attendanceType,
         classType: formData.classType
       });
@@ -55,11 +59,12 @@ export default function SessionFormDialog({ trigger, subjects = [] }: { trigger:
           setOpen(false);
         }
       } else if (res.sessionId) {
+        toast.success("Session created successfully");
         router.push(`/attendance/${res.sessionId}`);
         setOpen(false);
       }
     } catch (error) {
-      alert("An error occurred");
+      toast.error("An error occurred");
     } finally {
       setLoading(false);
     }
@@ -113,6 +118,12 @@ export default function SessionFormDialog({ trigger, subjects = [] }: { trigger:
                 </SelectContent>
               </Select>
             </div>
+            {formData.attendanceType === "Lab" && (
+              <div className="space-y-2">
+                <Label>Group (Optional)</Label>
+                <Input placeholder="e.g. A, B, 1, 2" value={formData.group} onChange={e => setFormData({...formData, group: e.target.value})} />
+              </div>
+            )}
             <div className="space-y-2">
               <Label>Class Duration</Label>
               <Select value={formData.classType} onValueChange={(v) => setFormData({...formData, classType: v as "Single" | "Double"})}>
