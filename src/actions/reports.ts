@@ -32,8 +32,12 @@ export async function getReportData(section: string, search?: string, startDate?
       { enrollmentId: { $regex: search, $options: "i" } }
     ];
   }
-  if (attendanceType) studentQuery.attendanceType = attendanceType;
-  if (group) studentQuery.group = group;
+  
+  if (attendanceType === "Lab" && group) {
+    studentQuery.group = group;
+  } else if (!attendanceType && group) {
+    studentQuery.group = group;
+  }
 
   const students = await Student.find(studentQuery).sort({ enrollmentId: 1 }).lean();
   const sessions = await AttendanceSession.find(sessionQuery).sort({ date: 1 }).lean();

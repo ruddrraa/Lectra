@@ -20,10 +20,9 @@ export async function getStudents(search?: string, section?: string, attendanceT
   if (section) {
     query.section = section;
   }
-  if (attendanceType) {
-    query.attendanceType = attendanceType;
-  }
-  if (group) {
+  if (attendanceType === "Lab" && group) {
+    query.group = group;
+  } else if (!attendanceType && group) {
     query.group = group;
   }
 

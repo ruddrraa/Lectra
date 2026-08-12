@@ -17,8 +17,11 @@ export async function GET(req: NextRequest) {
   await connectToDatabase();
 
   const studentQuery: any = { section, isActive: true };
-  if (type) studentQuery.attendanceType = type;
-  if (group) studentQuery.group = group;
+  if (type === "Lab" && group) {
+    studentQuery.group = group;
+  } else if (!type && group) {
+    studentQuery.group = group;
+  }
 
   const sessionQuery: any = { section };
   if (type) sessionQuery.attendanceType = type;
